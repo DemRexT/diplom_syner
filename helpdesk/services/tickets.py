@@ -117,10 +117,10 @@ def create_ticket(author, title, description, channel=Ticket.Channel.PORTAL,
 def _notify_created(ticket):
     deadline = f"\nСрок: до {fmt_dt(ticket.sla_deadline)}" if ticket.sla_deadline else ""
     who = ticket.assignee.get_full_name() if ticket.assignee else "будет назначен"
-    notify_after_commit(ticket.author, f"✅ Заявка #{ticket.pk} создана.\nКатегория: {ticket.category}\n"
+    notify_after_commit(ticket.author, f"Заявка #{ticket.pk} создана.\nКатегория: {ticket.category}\n"
                             f"Исполнитель: {who}{deadline}")
     if ticket.assignee:
-        notify_after_commit(ticket.assignee, f"🆕 Вам назначена заявка #{ticket.pk} ({ticket.priority}):\n"
+        notify_after_commit(ticket.assignee, f"Вам назначена заявка #{ticket.pk} ({ticket.priority}):\n"
                                   f"{ticket.title}\n{n.ticket_link(ticket)}")
 
 
@@ -142,13 +142,13 @@ def add_comment(ticket, author, text, channel=Ticket.Channel.PORTAL):
         ticket.save(update_fields=["first_response_at"])
 
     if is_it:
-        notify_after_commit(ticket.author, f"💬 {author.get_full_name()} по заявке #{ticket.pk}:\n{text}",
+        notify_after_commit(ticket.author, f"{author.get_full_name()} по заявке #{ticket.pk}:\n{text}",
                  [n.reply_button(ticket)])
     else:
         # ответ автора возвращает заявку из «ожидания» в работу
         if ticket.status == S.WAITING:
             change_status(ticket, S.IN_PROGRESS, actor=None, auto_reason="получен ответ автора")
-        notify_after_commit(ticket.assignee, f"💬 Ответ автора по заявке #{ticket.pk}:\n{text}\n{n.ticket_link(ticket)}")
+        notify_after_commit(ticket.assignee, f"Ответ автора по заявке #{ticket.pk}:\n{text}\n{n.ticket_link(ticket)}")
     return comment
 
 
@@ -191,13 +191,13 @@ def change_status(ticket, new_status, actor=None, auto_reason=None):
     log(ticket, f"Статус: «{old}» → «{ticket.get_status_display()}»{reason}.", actor=actor, auto=actor is None)
 
     if new_status == S.RESOLVED:
-        notify_after_commit(ticket.author, f"🎉 Заявка #{ticket.pk} «{ticket.title}» решена.\n"
+        notify_after_commit(ticket.author, f"Заявка #{ticket.pk} «{ticket.title}» решена.\n"
                                 f"Оцените работу или сообщите, если проблема осталась:",
                  n.rating_keyboard(ticket))
     elif new_status == S.WAITING:
         notify_after_commit(ticket.author, f"⏳ По заявке #{ticket.pk} специалисту нужен ваш ответ.", [n.reply_button(ticket)])
     elif actor is not None or new_status == S.CLOSED:
-        notify_after_commit(ticket.author, f"ℹ️ Заявка #{ticket.pk}: статус «{ticket.get_status_display()}».")
+        notify_after_commit(ticket.author, f"Заявка #{ticket.pk}: статус «{ticket.get_status_display()}».")
     return ticket
 
 
@@ -213,7 +213,7 @@ def reassign(ticket, assignee, actor):
         ticket.status = S.ASSIGNED
     ticket.save(update_fields=["assignee", "status"])
     log(ticket, f"Исполнитель изменён на {assignee.get_full_name()}.", actor=actor)
-    notify_after_commit(assignee, f"🆕 Вам передана заявка #{ticket.pk}: {ticket.title}\n{n.ticket_link(ticket)}")
+    notify_after_commit(assignee, f"Вам передана заявка #{ticket.pk}: {ticket.title}\n{n.ticket_link(ticket)}")
 
 
 @transaction.atomic
@@ -246,7 +246,7 @@ def reopen(ticket, actor, reason=""):
     change_status(ticket, S.IN_PROGRESS, actor=actor)
     if reason:
         add_comment(ticket, actor, reason)
-    notify_after_commit(ticket.assignee, f"🔁 Автор вернул заявку #{ticket.pk} в работу.\n{n.ticket_link(ticket)}")
+    notify_after_commit(ticket.assignee, f"Автор вернул заявку #{ticket.pk} в работу.\n{n.ticket_link(ticket)}")
 
 
 @transaction.atomic
@@ -268,7 +268,7 @@ def check_sla(now=None):
             t.sla_warned = True
             t.save(update_fields=["sla_warned"])
             log(t, "До окончания SLA осталось меньше 25% времени. Исполнитель уведомлён.", auto=True)
-            notify_after_commit(t.assignee, f"⚠️ Заявка #{t.pk} «{t.title}»: срок SLA истекает в "
+            notify_after_commit(t.assignee, f"Заявка #{t.pk} «{t.title}»: срок SLA истекает в "
                                  f"{fmt_dt(t.sla_deadline)}.\n{n.ticket_link(t)}")
             stats["warned"] += 1
         elif state == "overdue" and not t.escalated:
@@ -277,7 +277,7 @@ def check_sla(now=None):
             t.save(update_fields=["escalated", "sla_warned"])
             log(t, "Срок SLA истёк. Заявка эскалирована руководителю ИТ.", auto=True)
             for m in managers:
-                notify_after_commit(m, f"🚨 Просрочена заявка #{t.pk} «{t.title}».\n"
+                notify_after_commit(m, f"Просрочена заявка #{t.pk} «{t.title}».\n"
                             f"Исполнитель: {t.assignee.get_full_name() if t.assignee else 'не назначен'}\n"
                             f"{n.ticket_link(t)}")
             stats["escalated"] += 1

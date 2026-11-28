@@ -21,10 +21,10 @@ from helpdesk.models import BotSession, KBArticle, Profile, Ticket
 from helpdesk.services import kb, tickets
 
 MENU = [
-    [Button("📝 Новая заявка", {"cmd": "new"}, "primary")],
-    [Button("📋 Мои заявки", {"cmd": "my"}), Button("📚 База знаний", {"cmd": "kb"})],
+    [Button("Новая заявка", {"cmd": "new"}, "primary")],
+    [Button("Мои заявки", {"cmd": "my"}), Button("База знаний", {"cmd": "kb"})],
 ]
-CANCEL = [[Button("✖ Отмена", {"cmd": "menu"}, "negative")]]
+CANCEL = [[Button("Отмена", {"cmd": "menu"}, "negative")]]
 
 # Текстовые команды на случай, если пользователь пишет словами, а не жмёт кнопки
 TEXT_COMMANDS = {
@@ -41,7 +41,7 @@ CHANNEL = {"vk": Ticket.Channel.VK, "max": Ticket.Channel.MAX}
 def handle(platform: str, user_id: str, text: str, payload: dict) -> list[Reply]:
     session, _ = BotSession.objects.get_or_create(platform=platform, external_id=user_id)
     text = (text or "").strip()
-    cmd = payload.get("cmd") or TEXT_COMMANDS.get(text.lower().lstrip("📝📋📚✖✅ ").strip())
+    cmd = payload.get("cmd") or TEXT_COMMANDS.get(re.sub(r"^[^\w/]+", "", text.lower()).strip())
 
     profile = Profile.objects.filter(**{ID_FIELD[platform]: user_id}).select_related("user").first()
     if profile is None:
@@ -142,8 +142,8 @@ def _got_description(session, user, platform, text):
         lines.append(f"{i}. {a.title}\n{_short(a.body)}\n{settings.SITE_URL}/kb/{a.pk}/\n")
     lines.append("Помогло?")
     return [Reply("\n".join(lines), [
-        [Button("✅ Да, помогло", {"cmd": "kb_helped"}, "positive")],
-        [Button("📝 Нет, создать заявку", {"cmd": "create"}, "primary")],
+        [Button("Да, помогло", {"cmd": "kb_helped"}, "positive")],
+        [Button("Нет, создать заявку", {"cmd": "create"}, "primary")],
     ])]
 
 
@@ -152,7 +152,7 @@ def _kb_helped(session, payload):
     if ids:
         KBArticle.objects.filter(pk=ids[0]).update(helped=F("helped") + 1)
     _set(session, "")
-    return [Reply("Отлично, рад, что получилось! 🙌", MENU)]
+    return [Reply("Отлично, рад, что получилось!", MENU)]
 
 
 def _create_from_session(session, user, platform):
@@ -173,7 +173,7 @@ def _create(user, platform, text):
 def _my_tickets(user):
     items = list(Ticket.objects.filter(author=user).exclude(status=Ticket.Status.CLOSED)[:5])
     if not items:
-        return Reply("Открытых заявок нет 👍", MENU)
+        return Reply("Открытых заявок нет", MENU)
     lines = ["Ваши заявки:\n"]
     for t in items:
         lines.append(f"#{t.pk} {t.title}\n   {t.get_status_display()}"
