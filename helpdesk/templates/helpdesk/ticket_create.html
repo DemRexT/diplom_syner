@@ -29,7 +29,8 @@
           </select></div>
       </div>
       <div><label class="form-label" for="id_files">Вложения (скриншоты)</label>
-        <input class="form-control" type="file" id="id_files" name="files" multiple></div>
+        <input class="form-control" type="file" id="id_files" name="files" multiple accept=".pdf,.png,.jpg,.jpeg,.txt,.log,.docx,.xlsx">
+        {{ form.files.errors }}<div class="form-text">{{ form.files.help_text }}</div></div>
       <div><button class="btn btn-primary">Отправить заявку</button></div>
     </form>
   </div>

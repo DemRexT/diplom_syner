@@ -6,13 +6,13 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.validators import validate_email
 from django.db.models import Avg, Count, F, Q
-from django.http import HttpResponse, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from helpdesk.forms import AssignForm, CommentForm, StatusForm, TicketForm
-from helpdesk.models import Category, KBArticle, Profile, Ticket
+from helpdesk.models import Attachment, Category, KBArticle, Profile, Ticket
 from helpdesk.services import kb, tickets
 from helpdesk.services.assignment import workload
 from helpdesk.services.classifier import classify, detect_priority
@@ -88,6 +88,22 @@ def suggest(request):
 
 
 @login_required
+def attachment_download(request, pk):
+    attachment = get_object_or_404(Attachment.objects.select_related("ticket"), pk=pk)
+    if attachment.ticket.author_id != request.user.pk and not request.user.profile.is_staff_it:
+        raise PermissionDenied
+    try:
+        stream = attachment.file.open("rb")
+    except FileNotFoundError:
+        raise Http404("Файл отсутствует в хранилище.")
+    response = FileResponse(stream, as_attachment=True, filename=attachment.filename(),
+                            content_type="application/octet-stream")
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+@login_required
 def my_tickets(request):
     qs = Ticket.objects.filter(author=request.user).select_related("category", "priority", "assignee")
     return render(request, "helpdesk/my_tickets.html", {"tickets": qs})
@@ -104,28 +120,33 @@ def ticket_detail(request, pk):
         raise PermissionDenied
 
     if request.method == "POST":
-        action = request.POST.get("action")
-        if action == "comment":
-            form = CommentForm(request.POST)
-            if form.is_valid():
-                tickets.add_comment(ticket, request.user, form.cleaned_data["text"])
-                if profile.is_staff_it and ticket.status == Ticket.Status.ASSIGNED:
-                    tickets.change_status(ticket, Ticket.Status.IN_PROGRESS, actor=request.user)
-        elif action == "status" and profile.is_staff_it:
-            form = StatusForm(request.POST)
-            if form.is_valid():
-                tickets.change_status(ticket, form.cleaned_data["status"], actor=request.user)
-        elif action == "take" and profile.is_staff_it:
-            tickets.reassign(ticket, request.user, actor=request.user)
-            tickets.change_status(ticket, Ticket.Status.IN_PROGRESS, actor=request.user)
-        elif action == "assign" and profile.role == R.MANAGER:
-            form = AssignForm(request.POST)
-            if form.is_valid():
-                tickets.reassign(ticket, form.cleaned_data["assignee"], actor=request.user)
-        elif action == "rate" and is_author and ticket.status == Ticket.Status.RESOLVED:
-            tickets.rate(ticket, request.POST.get("rating", 5), request.user)
-        elif action == "reopen" and is_author and ticket.status in (Ticket.Status.RESOLVED, Ticket.Status.CLOSED):
-            tickets.reopen(ticket, request.user, request.POST.get("reason", ""))
+        try:
+            action = request.POST.get("action")
+            if action == "comment":
+                form = CommentForm(request.POST)
+                if form.is_valid():
+                    tickets.add_comment(ticket, request.user, form.cleaned_data["text"])
+                    if profile.is_staff_it and ticket.status == Ticket.Status.ASSIGNED:
+                        tickets.change_status(ticket, Ticket.Status.IN_PROGRESS, actor=request.user)
+            elif action == "status" and profile.is_staff_it:
+                form = StatusForm(request.POST, ticket=ticket)
+                if form.is_valid():
+                    tickets.change_status(ticket, form.cleaned_data["status"], actor=request.user)
+                else:
+                    messages.error(request, "Такой переход статуса недопустим.")
+            elif action == "take" and profile.is_staff_it:
+                tickets.reassign(ticket, request.user, actor=request.user)
+                tickets.change_status(ticket, Ticket.Status.IN_PROGRESS, actor=request.user)
+            elif action == "assign" and profile.role == R.MANAGER:
+                form = AssignForm(request.POST)
+                if form.is_valid():
+                    tickets.reassign(ticket, form.cleaned_data["assignee"], actor=request.user)
+            elif action == "rate" and is_author and ticket.status == Ticket.Status.RESOLVED:
+                tickets.rate(ticket, request.POST.get("rating", 5), request.user)
+            elif action == "reopen" and is_author and ticket.status in (Ticket.Status.RESOLVED, Ticket.Status.CLOSED):
+                tickets.reopen(ticket, request.user, request.POST.get("reason", ""))
+        except ValidationError as error:
+            messages.error(request, " ".join(error.messages))
         return redirect("ticket_detail", pk=pk)
 
     events = sorted(
@@ -136,7 +157,7 @@ def ticket_detail(request, pk):
     return render(request, "helpdesk/ticket_detail.html", {
         "t": ticket, "events": events, "is_author": is_author,
         "comment_form": CommentForm(),
-        "status_form": StatusForm(initial={"status": ticket.status}),
+        "status_form": StatusForm(ticket=ticket),
         "assign_form": AssignForm(initial={"assignee": ticket.assignee_id}),
     })
 

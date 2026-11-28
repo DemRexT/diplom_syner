@@ -23,7 +23,8 @@ class Command(BaseCommand):
                 continue
             self.stdout.write(
                 f"SLA: предупреждений {stats['warned']}, эскалаций {stats['escalated']}, "
-                f"автозакрыто {stats['closed']}"
+                f"автозакрыто {stats['closed']}, реакция: предупреждений {stats['reaction_warned']}, "
+                f"просрочек {stats['reaction_escalated']}"
             )
             if not loop:
                 break

@@ -201,7 +201,9 @@ class Command(BaseCommand):
             shift = created - t.created_at
             t.created_at = created
             t.sla_deadline = t.sla_deadline + shift if t.sla_deadline else None
-            t.save(update_fields=["created_at", "sla_deadline"])
+            t.sla_started_at = created
+            t.reaction_deadline = t.reaction_deadline + shift if t.reaction_deadline else None
+            t.save(update_fields=["created_at", "sla_started_at", "sla_deadline", "reaction_deadline"])
             TicketHistory.objects.filter(ticket=t).update(created_at=created)
             if t.sla_deadline:
                 TicketHistory.objects.filter(ticket=t, action__startswith="Срок решения").update(

@@ -148,6 +148,10 @@ class Ticket(models.Model):
     classifier_confidence = models.FloatField("Уверенность классификатора", default=0)
     created_at = models.DateTimeField("Создана", default=timezone.now)
     first_response_at = models.DateTimeField("Первая реакция", null=True, blank=True)
+    sla_started_at = models.DateTimeField("Начало текущего цикла SLA", null=True, blank=True)
+    reaction_deadline = models.DateTimeField("Срок первой реакции", null=True, blank=True)
+    reaction_warned = models.BooleanField("Предупреждение о реакции отправлено", default=False)
+    reaction_escalated = models.BooleanField("Просрочка реакции зарегистрирована", default=False)
     sla_deadline = models.DateTimeField("Срок по SLA", null=True, blank=True)
     resolved_at = models.DateTimeField("Решена", null=True, blank=True)
     closed_at = models.DateTimeField("Закрыта", null=True, blank=True)
@@ -174,7 +178,7 @@ class Ticket(models.Model):
         now = now or timezone.now()
         if now >= self.sla_deadline:
             return "overdue"
-        total = (self.sla_deadline - self.created_at).total_seconds() or 1
+        total = (self.sla_deadline - (self.sla_started_at or self.created_at)).total_seconds() or 1
         left = (self.sla_deadline - now).total_seconds()
         return "warning" if left / total < settings.SLA_WARNING_SHARE else "ok"
 
@@ -183,8 +187,8 @@ class Ticket(models.Model):
             return 0
         now = now or timezone.now()
         end = self.resolved_at or now
-        total = (self.sla_deadline - self.created_at).total_seconds() or 1
-        return max(0, min(100, round((end - self.created_at).total_seconds() / total * 100)))
+        total = (self.sla_deadline - (self.sla_started_at or self.created_at)).total_seconds() or 1
+        return max(0, min(100, round((end - (self.sla_started_at or self.created_at)).total_seconds() / total * 100)))
 
     def resolution_minutes(self):
         if self.resolved_at:

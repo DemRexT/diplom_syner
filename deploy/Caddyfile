@@ -2,11 +2,8 @@
 # DOMAIN=:80                 -> просто HTTP по IP-адресу сервера (без домена)
 {$DOMAIN} {
 	encode gzip
-
-	# Загруженные вложения отдаёт Caddy напрямую
-	handle_path /media/* {
-		root * /srv/media
-		file_server
+	request_body {
+		max_size 22MB
 	}
 
 	reverse_proxy web:8000

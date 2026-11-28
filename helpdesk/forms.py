@@ -2,6 +2,8 @@ from django import forms
 from django.contrib.auth import get_user_model
 
 from helpdesk.models import Category, Priority, Profile, Ticket
+from helpdesk.services.tickets import allowed_statuses
+from helpdesk.uploads import validate_attachments
 
 
 class MultipleFileInput(forms.ClearableFileInput):
@@ -15,9 +17,10 @@ class MultipleFileField(forms.FileField):
 
     def clean(self, data, initial=None):
         single = super().clean
-        if isinstance(data, (list, tuple)):
-            return [single(d, initial) for d in data]
-        return [single(data, initial)] if data else []
+        files = [single(item, initial) for item in data] if isinstance(data, (list, tuple)) else (
+            [single(data, initial)] if data else [])
+        validate_attachments(files)
+        return files
 
 
 class TicketForm(forms.Form):
@@ -29,7 +32,8 @@ class TicketForm(forms.Form):
                                       empty_label="Определить автоматически")
     priority = forms.ModelChoiceField(label="Приоритет", queryset=Priority.objects.all(), required=False,
                                       empty_label="Определить автоматически")
-    files = MultipleFileField(label="Вложения", required=False)
+    files = MultipleFileField(label="Вложения", required=False,
+        help_text="До 5 файлов, каждый до 10 МБ, всего до 20 МБ. PDF, PNG, JPEG, TXT, LOG, DOCX, XLSX.")
 
 
 class CommentForm(forms.Form):
@@ -37,7 +41,11 @@ class CommentForm(forms.Form):
 
 
 class StatusForm(forms.Form):
-    status = forms.ChoiceField(label="Статус", choices=Ticket.Status.choices)
+    status = forms.ChoiceField(label="Статус", choices=())
+
+    def __init__(self, *args, ticket, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["status"].choices = allowed_statuses(ticket)
 
 
 class UserChoiceField(forms.ModelChoiceField):
