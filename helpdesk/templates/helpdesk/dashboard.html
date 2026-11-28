@@ -20,6 +20,11 @@
   <div class="col-6 col-xl-2"><div class="card card-body"><div class="small text-body-secondary">Соблюдение SLA</div><div class="fs-3 fw-semibold">{% if s.sla_pct is not None %}{{ s.sla_pct }}%{% else %}—{% endif %}</div></div></div>
   <div class="col-6 col-xl-2"><div class="card card-body"><div class="small text-body-secondary">Ср. оценка / решено БЗ</div><div class="fs-5 fw-semibold">{{ s.rating|floatformat:1|default:"—" }} / {{ s.kb_helped }}</div></div></div>
 </div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card card-body"><div class="small text-body-secondary">Средняя первая реакция</div><div class="fs-5 fw-semibold">{{ s.response.mean|minutes_human }}</div></div></div>
+  <div class="col-md-4"><div class="card card-body"><div class="small text-body-secondary">SLA первой реакции</div><div class="fs-5 fw-semibold">{% if s.reaction_sla.compliance_pct is not None %}{{ s.reaction_sla.compliance_pct }}%{% else %}—{% endif %}</div></div></div>
+  <div class="col-md-4"><div class="card card-body"><div class="small text-body-secondary">P90 решения текущего цикла</div><div class="fs-5 fw-semibold">{{ s.cycle.p90|minutes_human }}</div></div></div>
+</div>
 <div class="row g-3">
   <div class="col-lg-8"><div class="card card-body"><h2 class="h6">Поступление заявок по дням</h2><canvas id="byDay" height="110"></canvas></div></div>
   <div class="col-lg-4"><div class="card card-body"><h2 class="h6">Каналы обращений</h2><div style="height:250px"><canvas id="byChannel"></canvas></div></div></div>
