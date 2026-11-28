@@ -1,12 +1,4 @@
-"""Адаптер ВКонтакте: Bots Long Poll API сообщества.
-
-Настройка в сообществе ВК:
-  Управление → Работа с API → Ключи доступа → создать ключ (права: сообщения сообщества).
-  Работа с API → Long Poll API → включить, версия API 5.199,
-  типы событий: «Входящее сообщение».
-  Сообщения → включить сообщения сообщества; Настройки для бота → включить возможности ботов.
-Токен и ID сообщества укажите в .env (VK_TOKEN, VK_GROUP_ID).
-"""
+"""Адаптер ВКонтакте Bots Long Poll API."""
 import json
 import logging
 import random
@@ -57,8 +49,8 @@ def send(peer_id, reply: Reply):
     try:
         call("messages.send", keyboard=build_keyboard(reply), **params)
     except VKError as exc:
-        # Кнопки доступны, только если в сообществе включены «Возможности ботов».
-        # Если выключены — отвечаем без кнопок, чтобы бот не молчал.
+        # При отключённых возможностях ботов сообщение отправляется без клавиатуры.
+
         if "chat bot feature" not in str(exc).lower() and "keyboard" not in str(exc).lower():
             raise
         global _keyboard_warned
@@ -110,5 +102,5 @@ def run_forever(handle):
             try:
                 for reply in handle(str(msg["from_id"]), msg.get("text", ""), parse_payload(msg.get("payload"))):
                     send(msg["peer_id"], reply)
-            except Exception:  # бот не должен падать из-за одной ошибки
+            except Exception:
                 log.exception("Ошибка обработки сообщения")

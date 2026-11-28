@@ -1,6 +1,3 @@
-# ServiceDesk ПМ — запуск на сервере.
-#   1. cp .env.server.example .env   и заполните
-#   2. docker compose up -d --build
 # Боты включаются переменной COMPOSE_PROFILES в .env (vk или пустое значение).
 
 x-db-env: &db-env
@@ -57,7 +54,6 @@ services:
       retries: 12
       start_period: 20s
 
-  # Контроль SLA: напоминания, эскалация, автозакрытие — раз в минуту
   sla:
     <<: *app
     command: ["python", "manage.py", "check_sla", "--loop", "60"]
@@ -67,7 +63,6 @@ services:
     command: ["python", "manage.py", "run_vk_bot"]
     profiles: ["vk"]
 
-  # Входная точка: HTTPS-сертификат Let's Encrypt выпускается автоматически
   caddy:
     image: caddy:2-alpine
     ports:

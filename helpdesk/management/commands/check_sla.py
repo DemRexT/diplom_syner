@@ -17,7 +17,7 @@ class Command(BaseCommand):
             try:
                 stats = check_sla()
             except (OperationalError, ProgrammingError):
-                # таблиц ещё нет — сайт при запуске создаст их сам
+
                 self.stdout.write("База данных ещё не подготовлена, жду 10 с…")
                 time.sleep(10)
                 continue

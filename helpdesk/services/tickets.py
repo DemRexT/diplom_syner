@@ -1,9 +1,4 @@
-"""Бизнес-логика жизненного цикла заявки.
-
-И сайт, и боты вызывают только эти функции, поэтому правила
-(классификация, назначение, SLA, уведомления, журнал) работают одинаково
-независимо от канала, через который пришла заявка.
-"""
+"""Общие правила жизненного цикла заявки для портала и бота."""
 from datetime import timedelta
 
 from django.conf import settings
@@ -69,7 +64,7 @@ def sla_deadline_for(priority, start):
 @transaction.atomic
 def create_ticket(author, title, description, channel=Ticket.Channel.PORTAL,
                   category=None, priority=None, attachments=()):
-    """Создание заявки со всей автоматикой: категория → приоритет → SLA → исполнитель."""
+
     attachments = list(attachments)
     validate_attachments(attachments)
     lock_assignment()
@@ -145,7 +140,7 @@ def add_comment(ticket, author, text, channel=Ticket.Channel.PORTAL):
         notify_after_commit(ticket.author, f"{author.get_full_name()} по заявке #{ticket.pk}:\n{text}",
                  [n.reply_button(ticket)])
     else:
-        # ответ автора возвращает заявку из «ожидания» в работу
+
         if ticket.status == S.WAITING:
             change_status(ticket, S.IN_PROGRESS, actor=None, auto_reason="получен ответ автора")
         notify_after_commit(ticket.assignee, f"Ответ автора по заявке #{ticket.pk}:\n{text}\n{n.ticket_link(ticket)}")
@@ -251,12 +246,7 @@ def reopen(ticket, actor, reason=""):
 
 @transaction.atomic
 def check_sla(now=None):
-    """Периодическая проверка (запускается командой check_sla по расписанию).
-
-    1. Предупреждает исполнителя, когда осталось < 25% времени SLA.
-    2. Эскалирует просроченные заявки руководителям ИТ.
-    3. Закрывает решённые заявки, которые автор не подтвердил за N дней.
-    """
+    """Контроль реакции и решения, однократные уведомления и автозакрытие."""
     lock_assignment()
     now = now or timezone.now()
     stats = {"warned": 0, "escalated": 0, "closed": 0, "reaction_warned": 0, "reaction_escalated": 0}

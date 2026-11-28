@@ -6,7 +6,6 @@ from django.urls import include, path
 
 
 def healthz(request):
-    """Проверка работоспособности для Docker и мониторинга."""
     connection.ensure_connection()
     return HttpResponse("ok", content_type="text/plain")
 

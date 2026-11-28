@@ -1,7 +1,4 @@
-"""Настройки проекта ServiceDesk ПМ.
-
-Секреты и параметры окружения читаются из файла .env (см. .env.example).
-"""
+"""Настройки ServiceDesk ПМ; секреты и параметры окружения читаются из .env."""
 import os
 from pathlib import Path
 
@@ -72,7 +69,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-# База данных: по умолчанию SQLite (ничего не нужно устанавливать).
+
 # Для PostgreSQL задайте DB_ENGINE=postgres и параметры подключения в .env.
 if os.getenv("DB_ENGINE", "sqlite") == "postgres":
     DATABASES = {
@@ -103,7 +100,7 @@ USE_I18N = True
 USE_TZ = True
 
 if not DEBUG:
-    # на сервере CSS/JS раздаёт whitenoise (локально это делает runserver)
+
     MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 STATIC_URL = "static/"
@@ -123,7 +120,7 @@ ATTACHMENT_TOTAL_BYTES = 20 * 1024 * 1024
 ATTACHMENT_MAX_COUNT = 5
 DATA_UPLOAD_MAX_NUMBER_FILES = 5
 
-# --- Безопасность в боевом режиме (за обратным прокси с HTTPS) ---
+
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     USE_X_FORWARDED_HOST = True
@@ -138,12 +135,12 @@ LOGIN_URL = "login"
 LOGIN_REDIRECT_URL = "home"
 LOGOUT_REDIRECT_URL = "login"
 
-# --- Параметры системы ---
+
 SITE_URL = os.getenv("SITE_URL", "http://127.0.0.1:8000")
 SLA_WARNING_SHARE = 0.25      # предупреждать, когда осталось < 25% времени SLA
 AUTO_CLOSE_DAYS = 3           # автозакрытие решённых заявок без подтверждения
 
-# --- Почта ---
+
 # Если EMAIL_HOST не задан, письма не отправляются, а печатаются в консоль (удобно для проверки).
 EMAIL_HOST = os.getenv("EMAIL_HOST", "")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "465"))
@@ -155,10 +152,10 @@ EMAIL_TIMEOUT = 15
 EMAIL_BACKEND = ("django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST
                  else "django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "") or f"ServiceDesk ПМ <{EMAIL_HOST_USER or 'servicedesk@localhost'}>"
-# Письма отправляются в фоне, чтобы страница не ждала почтовый сервер
+
 EMAIL_ASYNC = env_bool("EMAIL_ASYNC", True)
 
-# --- Боты ---
+
 VK_TOKEN = os.getenv("VK_TOKEN", "")
 VK_GROUP_ID = os.getenv("VK_GROUP_ID", "")
 VK_API_VERSION = "5.199"

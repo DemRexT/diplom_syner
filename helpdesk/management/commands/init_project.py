@@ -1,8 +1,4 @@
-"""Первичная настройка: создать/обновить таблицы БД и, если база пустая, загрузить демо-данные.
-
-python manage.py init_project            — миграции + демо-данные (если заявок ещё нет)
-python manage.py init_project --no-demo  — только миграции (для боевого сервера)
-"""
+"""Миграции и первоначальная загрузка демонстрационных данных."""
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
 

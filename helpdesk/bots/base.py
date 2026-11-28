@@ -1,10 +1,4 @@
-"""Общие для всех мессенджеров структуры: кнопка и ответ бота.
-
-Логика диалога (helpdesk/bots/core.py) работает только с этими объектами
-и ничего не знает о конкретной платформе. Адаптер ВКонтакте
-переводит их в формат API. Чтобы добавить ещё один мессенджер,
-достаточно написать новый адаптер.
-"""
+"""Структуры сообщений и кнопок бота."""
 import json
 from dataclasses import dataclass, field
 
@@ -13,7 +7,7 @@ from dataclasses import dataclass, field
 class Button:
     label: str
     payload: dict
-    color: str = "secondary"  # primary | positive | negative | secondary
+    color: str = "secondary"
 
     def payload_json(self) -> str:
         return json.dumps(self.payload, ensure_ascii=False, separators=(",", ":"))

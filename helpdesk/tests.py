@@ -53,7 +53,7 @@ class TicketFlowTests(BaseCase):
         group = Category.objects.get(name="Оборудование").support_group
         self.assertEqual(t1.assignee.profile.support_group, group)
         self.assertEqual(t1.status, Ticket.Status.ASSIGNED)
-        # в группе «Рабочие места» два специалиста — вторая заявка уходит другому
+
         self.assertNotEqual(t1.assignee, t2.assignee)
         self.assertIsNotNone(t1.sla_deadline)
         self.assertTrue(t1.history.filter(is_auto=True).exists())
@@ -106,26 +106,25 @@ class BotTests(BaseCase):
         return core.handle("vk", "1001", text, payload)
 
     def test_full_dialog(self):
-        # 1. неизвестный пользователь — просим код
         self.assertIn("привяжите", self.say("Привет")[0].text)
-        # 2. привязка по коду
+
         code = self.author.profile.ensure_link_code()
         self.assertIn("привязан", self.say(code)[0].text)
         self.assertEqual(Profile.objects.get(user=self.author).vk_id, "1001")
-        # 3. новая заявка → бот предлагает статью БЗ
+
         self.say(cmd="new")
         reply = self.say("Не печатает принтер, документы висят в очереди")[0]
         self.assertIn("Принтер в очереди", reply.text)
-        # 4. не помогло → создаём заявку
+
         reply = self.say(cmd="create")[0]
         t = Ticket.objects.get(author=self.author)
         self.assertEqual(t.channel, Ticket.Channel.VK)
         self.assertIn(f"#{t.pk}", reply.text)
-        # 5. ответ по заявке через бота
+
         self.say(cmd="reply", id=t.pk)
         self.say("Принтер HP на 3 этаже")
         self.assertEqual(t.comments.get().text, "Принтер HP на 3 этаже")
-        # 6. оценка после решения
+
         svc.change_status(t, Ticket.Status.RESOLVED, actor=t.assignee)
         self.say(cmd="rate", id=t.pk, v=4)
         t.refresh_from_db()
@@ -173,8 +172,8 @@ class EmailTests(BaseCase):
         with self.captureOnCommitCallbacks(execute=True):
             t = svc.create_ticket(self.author, "Не печатает принтер", "Кабинет 312")
         recipients = [m.to[0] for m in mail.outbox]
-        self.assertIn("petrova@poisk.local", recipients)            # автору: заявка создана
-        self.assertIn(t.assignee.email, recipients)                  # исполнителю: новая заявка
+        self.assertIn("petrova@poisk.local", recipients)
+        self.assertIn(t.assignee.email, recipients)
         author_mail = next(m for m in mail.outbox if m.to == ["petrova@poisk.local"])
         self.assertIn(f"#{t.pk}", author_mail.subject)
         self.assertIn(f"/tickets/{t.pk}/", author_mail.body)

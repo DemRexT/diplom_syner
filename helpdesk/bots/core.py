@@ -1,15 +1,4 @@
-"""Логика диалога бота ВКонтакте.
-
-handle(platform, user_id, text, payload) получает входящее сообщение
-и возвращает список ответов (Reply). Состояние диалога хранится в BotSession.
-
-Состояния:
-  ""                  — главное меню
-  await_description   — ждём описание проблемы
-  await_kb_decision   — показали статьи БЗ, ждём «помогло / создать заявку»
-  await_kb_query      — ждём вопрос для поиска по базе знаний
-  await_reply         — ждём ответ автора по конкретной заявке
-"""
+"""Диалог ВКонтакте с сохранением состояния в BotSession."""
 import re
 
 from django.conf import settings
@@ -26,7 +15,7 @@ MENU = [
 ]
 CANCEL = [[Button("Отмена", {"cmd": "menu"}, "negative")]]
 
-# Текстовые команды на случай, если пользователь пишет словами, а не жмёт кнопки
+
 TEXT_COMMANDS = {
     "начать": "start", "старт": "start", "start": "start", "/start": "start", "меню": "menu",
     "новая заявка": "new", "мои заявки": "my", "база знаний": "kb", "отмена": "menu",
@@ -78,7 +67,7 @@ def handle(platform: str, user_id: str, text: str, payload: dict) -> list[Reply]
         _set(session, "await_reply", {"ticket_id": ticket.pk})
         return [Reply(f"Напишите ответ по заявке #{ticket.pk}:", CANCEL)]
 
-    # Свободный текст — смотрим, чего мы ждём от пользователя
+
     if not text:
         return [Reply("Выберите действие:", MENU)]
     if session.state == "await_description":
@@ -106,11 +95,9 @@ def handle(platform: str, user_id: str, text: str, payload: dict) -> list[Reply]
                 return [Reply(" ".join(error.messages), MENU)]
             return [Reply(f"Заявка #{ticket.pk} снова в работе.", MENU)]
 
-    # Пользователь просто написал проблему без нажатия кнопки — сразу обрабатываем как заявку
+
     return _got_description(session, user, platform, text)
 
-
-# --- сценарии ---------------------------------------------------------------
 
 def _link_account(platform, user_id, text):
     code = re.sub(r"\D", "", text)
@@ -211,8 +198,6 @@ def _reopen(session, user, payload):
     _set(session, "await_reopen_reason", {"ticket_id": ticket.pk})
     return [Reply("Что осталось не так? Опишите, и заявка вернётся специалисту.", CANCEL)]
 
-
-# --- утилиты ---------------------------------------------------------------
 
 def _own_ticket(user, ticket_id):
     try:

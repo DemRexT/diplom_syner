@@ -237,7 +237,6 @@ def queue_summary(tickets, now):
     }
 
 
-
 def deadline_forecast(tickets, now):
     bands = Counter()
     remaining = []

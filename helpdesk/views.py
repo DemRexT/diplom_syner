@@ -50,8 +50,6 @@ def home(request):
     return redirect("my_tickets")
 
 
-# --- Сотрудник -------------------------------------------------------------
-
 @login_required
 def ticket_create(request):
     form = TicketForm(request.POST or None, request.FILES or None)
@@ -109,8 +107,6 @@ def my_tickets(request):
     return render(request, "helpdesk/my_tickets.html", {"tickets": qs})
 
 
-# --- Карточка заявки -------------------------------------------------------
-
 @login_required
 def ticket_detail(request, pk):
     ticket = get_object_or_404(Ticket.objects.select_related("category", "priority", "author", "assignee"), pk=pk)
@@ -162,8 +158,6 @@ def ticket_detail(request, pk):
     })
 
 
-# --- Специалист ------------------------------------------------------------
-
 @it_required
 def queue(request):
     profile = _profile(request)
@@ -185,7 +179,7 @@ def queue(request):
     if category:
         qs = qs.filter(category_id=category)
 
-    # просроченные и срочные сверху
+
     qs = qs.order_by(F("sla_deadline").asc(nulls_last=True)) if status == "open" else qs.order_by("-created_at")
 
     return render(request, "helpdesk/queue.html", {
@@ -193,8 +187,6 @@ def queue(request):
         "categories": Category.objects.all(), "statuses": Ticket.Status.choices,
     })
 
-
-# --- Руководитель ----------------------------------------------------------
 
 @manager_required
 def dashboard(request):
@@ -230,8 +222,6 @@ def export_excel(request):
     response["Content-Disposition"] = f'attachment; filename="servicedesk_report_{report["days"]}d.xlsx"'
     return response
 
-
-# --- База знаний и профиль -------------------------------------------------
 
 @login_required
 def kb_list(request):

@@ -1,8 +1,4 @@
-"""Заполнение базы демонстрационными данными для показа и скриншотов.
-
-python manage.py seed_demo          — справочники, пользователи, база знаний, ~250 заявок за 60 дней
-python manage.py seed_demo --clear  — сначала удалить все заявки и демо-данные
-"""
+"""Демонстрационные данные для локальной проверки приложения."""
 import random
 from datetime import timedelta
 
@@ -109,7 +105,6 @@ class Command(BaseCommand):
         parser.add_argument("--days", type=int, default=60)
 
     def handle(self, *args, **opts):
-        # Уведомления отключены, иначе по каждой демо-заявке уйдут письма и сообщения.
         # atomic внутри suppressed(): отложенные on_commit-уведомления тоже попадают под отключение.
         with notify.suppressed(), transaction.atomic():
             self._handle(**opts)
@@ -165,7 +160,7 @@ class Command(BaseCommand):
         ]
 
         load_articles()
-        for article in KBArticle.objects.filter(views=0):  # правдоподобная статистика для демо
+        for article in KBArticle.objects.filter(views=0):
             article.views = random.randint(10, 150)
             article.helped = random.randint(2, max(3, article.views // 4))
             article.save(update_fields=["views", "helped"])
@@ -186,9 +181,9 @@ class Command(BaseCommand):
             now - timedelta(days=days) + timedelta(minutes=random.randint(0, days * 24 * 60))
             for _ in range(count)
         )
-        # Оставляем немного «живых» открытых заявок в последние сутки
+
         for i, created in enumerate(starts):
-            # рабочее время 9–18
+
             local = timezone.localtime(created)
             created = local.replace(hour=random.randint(9, 17), minute=random.randint(0, 59))
             if created > now - timedelta(minutes=5):
@@ -211,14 +206,14 @@ class Command(BaseCommand):
 
             age_h = (now - created).total_seconds() / 3600
             if age_h < 30 and random.random() < 0.7:
-                # свежая заявка — оставить открытой
+
                 if t.assignee and random.random() < 0.5:
                     t.status = Ticket.Status.IN_PROGRESS
                     t.save(update_fields=["status"])
                 continue
 
             sla_minutes = t.priority.sla.resolve_minutes
-            # «до внедрения» (старые заявки) решались медленнее — это видно на графике
+
             factor = random.uniform(0.15, 1.3) if age_h < days * 24 / 2 else random.uniform(0.3, 1.8)
             resolve_delta = timedelta(minutes=max(10, sla_minutes * factor))
             resolved = min(created + resolve_delta, now - timedelta(minutes=5))
