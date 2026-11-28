@@ -163,8 +163,6 @@ VK_TOKEN = os.getenv("VK_TOKEN", "")
 VK_GROUP_ID = os.getenv("VK_GROUP_ID", "")
 VK_API_VERSION = "5.199"
 
-MAX_TOKEN = os.getenv("MAX_TOKEN", "")
-MAX_API_URL = os.getenv("MAX_API_URL", "https://platform-api.max.ru")
 
 LOGGING = {
     "version": 1,

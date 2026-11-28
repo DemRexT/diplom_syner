@@ -262,8 +262,6 @@ def profile_view(request):
     if request.method == "POST":
         if request.POST.get("action") == "unlink_vk":
             profile.vk_id = ""
-        elif request.POST.get("action") == "unlink_max":
-            profile.max_id = ""
         elif request.POST.get("action") == "new_code":
             profile.link_code = ""
         elif request.POST.get("action") == "email":

@@ -1,4 +1,4 @@
-"""Уведомления пользователей: ВКонтакте, MAX и электронная почта.
+"""Уведомления пользователей: ВКонтакте и электронная почта.
 
 Сообщение уходит во все каналы, которые есть у пользователя: в привязанные
 мессенджеры и на e-mail (если он указан и письма не отключены в профиле).
@@ -13,7 +13,6 @@ from contextlib import contextmanager
 from django.conf import settings
 from django.core.mail import send_mail
 
-from helpdesk.bots import max as max_bot
 from helpdesk.bots import vk as vk_bot
 from helpdesk.bots.base import Button, Reply
 
@@ -43,11 +42,6 @@ def notify(user, text, keyboard=None):
             vk_bot.send(profile.vk_id, reply)
         except Exception as exc:
             log.warning("ВК: не удалось отправить %s: %s", user, exc)
-    if profile.max_id and settings.MAX_TOKEN:
-        try:
-            max_bot.send(profile.max_id, reply)
-        except Exception as exc:
-            log.warning("MAX: не удалось отправить %s: %s", user, exc)
     if profile.notify_email and user.email:
         send_email(user, text)
 

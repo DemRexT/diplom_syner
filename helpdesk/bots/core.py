@@ -1,4 +1,4 @@
-"""Логика диалога бота, общая для ВКонтакте и MAX.
+"""Логика диалога бота ВКонтакте.
 
 handle(platform, user_id, text, payload) получает входящее сообщение
 и возвращает список ответов (Reply). Состояние диалога хранится в BotSession.
@@ -34,11 +34,13 @@ TEXT_COMMANDS = {
     "нет, создать заявку": "create", "создать заявку": "create",
 }
 
-ID_FIELD = {"vk": "vk_id", "max": "max_id"}
-CHANNEL = {"vk": Ticket.Channel.VK, "max": Ticket.Channel.MAX}
+ID_FIELD = {"vk": "vk_id"}
+CHANNEL = {"vk": Ticket.Channel.VK}
 
 
 def handle(platform: str, user_id: str, text: str, payload: dict) -> list[Reply]:
+    if platform != "vk":
+        raise ValueError("Поддерживается только платформа vk.")
     session, _ = BotSession.objects.get_or_create(platform=platform, external_id=user_id)
     text = (text or "").strip()
     cmd = payload.get("cmd") or TEXT_COMMANDS.get(re.sub(r"^[^\w/]+", "", text.lower()).strip())

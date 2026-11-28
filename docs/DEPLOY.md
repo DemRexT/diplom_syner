@@ -7,7 +7,7 @@
 | `web` | сайт (Django и gunicorn); при каждом старте сам применяет миграции БД |
 | `db` | PostgreSQL 16, данные хранятся в томе `pgdata` |
 | `sla` | контроль SLA раз в минуту |
-| `vk_bot`, `max_bot` | боты, включаются по желанию |
+| `vk_bot` | бот ВКонтакте, включается по желанию |
 | `caddy` | принимает запросы на портах 80 и 443, сам получает и продлевает HTTPS-сертификат |
 
 ## 1. Что нужно
@@ -61,7 +61,7 @@ openssl rand -hex 24
 - `SECRET_KEY`: первая строка;
 - `POSTGRES_PASSWORD`: вторая строка;
 - `DOMAIN`, `SITE_URL`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS`: ваш домен (или IP-адрес, вариант Б в файле);
-- `COMPOSE_PROFILES=vk` и `VK_TOKEN`, `VK_GROUP_ID`, если нужен бот ВКонтакте (`vk,max`, если нужны оба бота).
+- `COMPOSE_PROFILES=vk` и `VK_TOKEN`, `VK_GROUP_ID`, если нужен бот ВКонтакте.
 
 ## 5. Запуск
 

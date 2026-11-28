@@ -96,7 +96,6 @@ class Profile(models.Model):
         related_name="specialists", verbose_name="Группа поддержки (для специалистов)",
     )
     vk_id = models.CharField("ID ВКонтакте", max_length=32, blank=True)
-    max_id = models.CharField("ID в MAX", max_length=32, blank=True)
     link_code = models.CharField("Код привязки бота", max_length=6, blank=True)
     notify_email = models.BooleanField("Уведомления на почту", default=True)
 
@@ -132,7 +131,7 @@ class Ticket(models.Model):
     class Channel(models.TextChoices):
         PORTAL = "portal", "Портал"
         VK = "vk", "ВКонтакте"
-        MAX = "max", "MAX"
+        LEGACY = "legacy", "Архивный канал"
 
     title = models.CharField("Тема", max_length=200)
     description = models.TextField("Описание")

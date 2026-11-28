@@ -195,7 +195,7 @@ class Command(BaseCommand):
                 created = now - timedelta(minutes=random.randint(5, 300))
             title, desc = random.choice(SAMPLES)
             author = random.choice(employees)
-            channel = random.choices(["portal", "vk", "max"], weights=[60, 25, 15])[0]
+            channel = random.choices(["portal", "vk"], weights=[70, 30])[0]
             t = svc.create_ticket(author, title, desc, channel=channel)
 
             shift = created - t.created_at
