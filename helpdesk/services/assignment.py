@@ -8,11 +8,24 @@
 """
 from django.contrib.auth import get_user_model
 from django.db.models import Count, Max, Q
+from django.db import connection
 
 from helpdesk.models import Profile, Ticket
 
 
+def lock_assignment():
+    """Сериализуем изменения назначений до чтения нагрузки.
+
+    На PostgreSQL блокировка действует до конца внешней транзакции.
+    SQLite сериализует пишущие транзакции самостоятельно.
+    """
+    if connection.vendor == "postgresql":
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT pg_advisory_xact_lock(%s)", [73192001])
+
+
 def pick_assignee(category):
+    lock_assignment()
     User = get_user_model()
     candidates = (
         User.objects.filter(
@@ -32,7 +45,7 @@ def pick_assignee(category):
     if not candidates:
         return None, 0
     # None (никогда не получал заявок) считается самым «давним»
-    candidates.sort(key=lambda u: (u.open_count, u.last_assigned.timestamp() if u.last_assigned else 0))
+    candidates.sort(key=lambda u: (u.open_count, u.last_assigned.timestamp() if u.last_assigned else 0, u.pk))
     best = candidates[0]
     return best, best.open_count
 

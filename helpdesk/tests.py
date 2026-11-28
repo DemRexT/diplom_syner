@@ -180,7 +180,8 @@ class EmailTests(BaseCase):
         self.assertIn(f"/tickets/{t.pk}/", author_mail.body)
 
         mail.outbox.clear()
-        svc.add_comment(t, t.assignee, "Подключился удалённо")
+        with self.captureOnCommitCallbacks(execute=True):
+            svc.add_comment(t, t.assignee, "Подключился удалённо")
         self.assertEqual(mail.outbox[0].to, ["petrova@poisk.local"])
         self.assertIn("Подключился удалённо", mail.outbox[0].body)
 

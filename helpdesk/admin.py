@@ -27,6 +27,13 @@ class UserWithProfileAdmin(UserAdmin):
 class CommentInline(admin.TabularInline):
     model = m.Comment
     extra = 0
+    readonly_fields = ("author", "text", "channel", "created_at")
+
+    def has_add_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 class HistoryInline(admin.TabularInline):
@@ -41,6 +48,13 @@ class TicketAdmin(admin.ModelAdmin):
     list_filter = ("status", "category", "priority", "channel", "escalated")
     search_fields = ("title", "description")
     inlines = [CommentInline, HistoryInline]
+    readonly_fields = ("status", "assignee", "priority", "created_at", "sla_started_at",
+                       "first_response_at", "reaction_deadline", "reaction_warned",
+                       "reaction_escalated", "sla_deadline", "sla_warned", "escalated",
+                       "resolved_at", "closed_at", "rating")
+
+    def has_add_permission(self, request):
+        return False
 
 
 @admin.register(m.Category)

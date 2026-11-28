@@ -13,6 +13,7 @@ handle(platform, user_id, text, payload) получает входящее со�
 import re
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db.models import F
 
 from helpdesk.bots.base import Button, Reply
@@ -87,14 +88,20 @@ def handle(platform: str, user_id: str, text: str, payload: dict) -> list[Reply]
         ticket = _own_ticket(user, session.data.get("ticket_id"))
         _set(session, "")
         if ticket:
-            tickets.add_comment(ticket, user, text, channel=CHANNEL[platform])
+            try:
+                tickets.add_comment(ticket, user, text, channel=CHANNEL[platform])
+            except ValidationError as error:
+                return [Reply(" ".join(error.messages), MENU)]
             return [Reply(f"Ответ добавлен в заявку #{ticket.pk}. Специалист получил уведомление.", MENU)]
         return [Reply("Заявка не найдена.", MENU)]
     if session.state == "await_reopen_reason":
         ticket = _own_ticket(user, session.data.get("ticket_id"))
         _set(session, "")
         if ticket:
-            tickets.reopen(ticket, user, reason=text)
+            try:
+                tickets.reopen(ticket, user, reason=text)
+            except ValidationError as error:
+                return [Reply(" ".join(error.messages), MENU)]
             return [Reply(f"Заявка #{ticket.pk} снова в работе.", MENU)]
 
     # Пользователь просто написал проблему без нажатия кнопки — сразу обрабатываем как заявку
@@ -188,7 +195,10 @@ def _rate(user, payload):
     ticket = _own_ticket(user, payload.get("id"))
     if not ticket:
         return [Reply("Заявка не найдена.", MENU)]
-    tickets.rate(ticket, payload.get("v", 5), user)
+    try:
+        tickets.rate(ticket, payload.get("v", 5), user)
+    except ValidationError as error:
+        return [Reply(" ".join(error.messages), MENU)]
     return [Reply(f"Спасибо за оценку! Заявка #{ticket.pk} закрыта.", MENU)]
 
 

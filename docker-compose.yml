@@ -82,7 +82,6 @@ services:
       DOMAIN: ${DOMAIN:-:80}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
-      - media:/srv/media:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
