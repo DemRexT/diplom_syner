@@ -31,7 +31,7 @@
       <td class="small">{{ t.assignee.get_full_name|default:"—" }}</td><td>{{ t|sla_badge }}</td>
     </tr>
   {% empty %}
-    <tr><td colspan="8" class="text-center text-body-secondary py-4">Заявок нет 🎉</td></tr>
+    <tr><td colspan="8" class="text-center text-body-secondary py-4">Заявок нет</td></tr>
   {% endfor %}
   </tbody></table></div></div>
 <p class="small text-body-secondary mt-2">SLA: <span class="badge text-bg-success">в норме</span> <span class="badge text-bg-warning">осталось &lt; 25%</span> <span class="badge text-bg-danger">просрочено</span></p>

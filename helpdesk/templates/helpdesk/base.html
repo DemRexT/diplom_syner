@@ -25,7 +25,7 @@
     <nav class="col-md-3 col-lg-2 sidebar p-3 d-flex flex-column gap-1">
       <a href="{% url 'home' %}" class="brand fs-5 mb-3 text-decoration-none">ServiceDesk ПМ</a>
       {% with u=request.resolver_match.url_name %}
-      <a class="nav-link {% if u == 'ticket_create' %}active{% endif %}" href="{% url 'ticket_create' %}">➕ Новая заявка</a>
+      <a class="nav-link {% if u == 'ticket_create' %}active{% endif %}" href="{% url 'ticket_create' %}">Новая заявка</a>
       <a class="nav-link {% if u == 'my_tickets' %}active{% endif %}" href="{% url 'my_tickets' %}">Мои заявки</a>
       {% if is_it %}<a class="nav-link {% if u == 'queue' %}active{% endif %}" href="{% url 'queue' %}">Очередь заявок</a>{% endif %}
       {% if is_manager %}<a class="nav-link {% if u == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">Дашборд</a>{% endif %}

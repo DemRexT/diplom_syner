@@ -85,11 +85,11 @@ def ticket_link(ticket):
 
 
 def reply_button(ticket):
-    return [Button("💬 Ответить", {"cmd": "reply", "id": ticket.pk}, "primary")]
+    return [Button("Ответить", {"cmd": "reply", "id": ticket.pk}, "primary")]
 
 
 def rating_keyboard(ticket):
     return [
-        [Button(f"{v} ⭐", {"cmd": "rate", "id": ticket.pk, "v": v}, "positive" if v >= 4 else "secondary") for v in range(1, 6)],
-        [Button("🔁 Проблема не решена", {"cmd": "reopen", "id": ticket.pk}, "negative")],
+        [Button(f"{v}", {"cmd": "rate", "id": ticket.pk, "v": v}, "positive" if v >= 4 else "secondary") for v in range(1, 6)],
+        [Button("Проблема не решена", {"cmd": "reopen", "id": ticket.pk}, "negative")],
     ]
